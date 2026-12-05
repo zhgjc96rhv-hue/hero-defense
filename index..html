@@ -1,0 +1,1307 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>HERO DEFENSE V6</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a2c;color:white;font-family:system-ui,"Yu Gothic",sans-serif}
+#app{width:100vw;height:100dvh;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:flex}
+
+#lobby{
+align-items:center;justify-content:center;padding:12px;
+background:radial-gradient(circle at 50% 20%,#294766,#101a2c 70%)
+}
+.card{
+width:min(940px,100%);height:min(680px,100%);
+padding:clamp(14px,3vw,30px);
+border:1px solid #45617f;border-radius:22px;
+background:#172a42f2;display:grid;
+grid-template-columns:1fr 1fr;gap:22px;overflow:hidden
+}
+.logo{font-size:clamp(30px,5vw,55px);font-weight:1000;line-height:1}
+.logo span{color:#63d8f2}
+.sub{color:#b7cbe0;margin:12px 0 20px}
+.art{
+height:calc(100% - 100px);min-height:220px;
+border-radius:18px;
+background:linear-gradient(#83cddd 0 42%,#70b765 42%);
+position:relative;overflow:hidden
+}
+.art:after{
+content:"";position:absolute;width:70px;height:120px;
+left:45%;top:32%;border-radius:20px 20px 6px 6px;
+background:linear-gradient(90deg,#285b91,#75c6ef,#285b91);
+box-shadow:0 105px 0 -20px #263d58
+}
+.settings{display:flex;flex-direction:column;gap:8px;min-height:0}
+.setting{
+padding:9px 11px;border:1px solid #ffffff20;
+border-radius:12px;background:#ffffff0b
+}
+.head{display:flex;justify-content:space-between;font-weight:800;margin-bottom:4px}
+.head output{color:#ffd166}
+input[type=range]{width:100%;accent-color:#63d8f2}
+.adjust{display:flex;gap:4px}
+.adjust button{
+flex:1;min-width:0;padding:5px 1px;
+border:1px solid #587793;border-radius:7px;
+background:#29435f;color:white;font-size:11px;font-weight:800
+}
+.hint{font-size:10px;color:#9fb5ce}
+.primary{border:0;border-radius:11px;padding:11px 14px;font-weight:900;cursor:pointer;background:linear-gradient(100deg,#72e7b0,#5bd4e8);color:#102033}
+.version{position:absolute;left:9px;bottom:5px;color:#91abc4;font-size:11px;font-weight:800;z-index:10;pointer-events:none}
+
+#battle{background:#111d2c}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{
+position:absolute;inset:0;padding:10px;
+display:flex;flex-direction:column;justify-content:space-between;
+pointer-events:none
+}
+.top{display:flex;justify-content:space-between;gap:6px}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{
+padding:7px 10px;border-radius:11px;
+background:#10233ddd;border:1px solid #ffffff26;min-width:66px
+}
+.stat small{display:block;color:#a9c1d8;font-size:9px;font-weight:800}
+.stat strong{font-size:16px}
+.action{
+pointer-events:auto;border:0;border-radius:10px;
+padding:9px 12px;background:#e2edf7;color:#14253b;
+font-size:12px;font-weight:900;cursor:pointer
+}
+.action:disabled{opacity:.4}
+.gold{background:#ffd166}
+.green{background:#62dc9b}
+
+.bottom{
+display:flex;flex-direction:column;gap:7px;
+pointer-events:none
+}
+.bottomTop{
+display:flex;justify-content:space-between;align-items:center;
+gap:8px;pointer-events:none
+}
+.bottomTop button{pointer-events:auto}
+.heroSlots{
+display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+gap:7px;pointer-events:auto
+}
+.heroSlot{
+position:relative;min-width:0;height:88px;
+border:2px solid #526b87;border-radius:12px;
+background:#142a43ee;color:white;
+display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:2px;padding:5px;
+cursor:pointer;overflow:hidden
+}
+.heroSlot.selected{border:2px solid #61e6ff;background:#1d4860}
+.heroSlot.empty{opacity:.65;border-style:dashed}
+.heroName{font-weight:1000;font-size:14px}
+.heroPrice{color:#ffd166;font-weight:900;font-size:12px}
+.heroStats{font-size:9px;color:#c6d9ed;text-align:center;line-height:1.4}
+.slotNumber{
+position:absolute;left:5px;bottom:3px;
+font-size:10px;color:#9db5cd;font-weight:900
+}
+.slotIcon{font-size:20px;line-height:1}
+.notice{
+position:absolute;top:18%;left:50%;transform:translateX(-50%);
+padding:10px 14px;background:#10233ddd;
+border:1px solid #ffffff30;border-radius:12px;
+font-weight:900;text-align:center;display:none;
+max-width:90%;pointer-events:none
+}
+#overlay{
+position:absolute;inset:0;background:#07111ddd;
+display:none;align-items:center;justify-content:center;padding:16px
+}
+.modal{
+width:min(400px,100%);padding:24px;
+border-radius:18px;background:#1b304b;text-align:center
+}
+.modal h2{margin:0 0 8px}
+
+#mobileControls{display:none;position:absolute;inset:0;pointer-events:none}
+.stick{
+position:absolute;left:18px;bottom:190px;width:110px;height:110px;
+border-radius:50%;background:#10233d88;
+border:2px solid #ffffff55;pointer-events:auto;touch-action:none
+}
+.knob{
+position:absolute;left:32px;top:32px;width:42px;height:42px;
+border-radius:50%;background:#c6e8ffbb
+}
+.lookzone{
+position:absolute;right:0;top:25%;width:45%;height:40%;
+pointer-events:auto;touch-action:none
+}
+.mobilePlace{position:absolute;right:18px;bottom:190px;pointer-events:auto}
+
+@media(max-width:680px){
+.card{grid-template-columns:1fr;height:calc(100% - 16px);padding:10px;gap:6px}
+.art{display:none}
+.logo{font-size:30px}
+.sub{margin:5px 0;font-size:11px}
+.settings{gap:5px}
+.setting{padding:6px 8px}
+.hint{font-size:9px}
+.adjust button{font-size:10px;padding:4px 0}
+.primary{padding:9px}
+.top{gap:4px}
+.stat{padding:5px 7px;min-width:55px}
+.stat strong{font-size:14px}
+.action{padding:8px;font-size:10px}
+.hud{padding:6px}
+.bottom{gap:5px}
+.heroSlots{gap:4px}
+.heroSlot{height:72px;padding:3px}
+.heroName{font-size:12px}
+.heroPrice{font-size:10px}
+.heroStats{font-size:8px}
+.slotIcon{font-size:16px}
+.stick{bottom:165px}
+.mobilePlace{bottom:165px}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<section id="lobby" class="screen active">
+<div class="card">
+<div>
+<div class="logo">HERO <span>DEFENSE</span></div>
+<div class="sub">3Dの世界を歩き回り、ヒーローを配置して基地を守ろう！</div>
+<div class="art"></div>
+</div>
+
+<div class="settings">
+<b>ステージ設定</b>
+
+<div class="setting">
+<div class="head"><label for="hp">敵の体力レベル</label><output id="hpOut">1</output></div>
+<input id="hp" type="range" min="1" max="1000" value="1">
+<div class="adjust" data-for="hp">
+<button data-n="-100">−100</button><button data-n="-10">−10</button><button data-n="-1">−1</button>
+<button data-n="1">＋1</button><button data-n="10">＋10</button><button data-n="100">＋100</button>
+</div>
+</div>
+
+<div class="setting">
+<div class="head"><label for="spawn">敵のスポーン頻度</label><output id="spawnOut">1</output></div>
+<input id="spawn" type="range" min="1" max="1000" value="1">
+<div class="adjust" data-for="spawn">
+<button data-n="-100">−100</button><button data-n="-10">−10</button><button data-n="-1">−1</button>
+<button data-n="1">＋1</button><button data-n="10">＋10</button><button data-n="100">＋100</button>
+</div>
+<div class="hint">1ウェーブ30秒・敵数は5＋設定値</div>
+</div>
+
+<div class="setting">
+<div class="head"><label for="speed">敵の足の速さ</label><output id="speedOut">1</output></div>
+<input id="speed" type="range" min="1" max="10" value="1">
+<div class="adjust" data-for="speed">
+<button data-n="-10">−10</button><button data-n="-1">−1</button>
+<button data-n="1">＋1</button><button data-n="10">＋10</button>
+</div>
+</div>
+
+<div class="setting hint">
+基地HP 100 / 初期コイン 500<br>
+人：100コイン・攻撃力20・攻撃速度1秒
+</div>
+
+<button class="primary" id="start">3Dバトル開始 ▶</button>
+</div>
+</div>
+<div class="version">VERSION 6.0</div>
+</section>
+
+<section id="online" class="screen" style="align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 20%,#294766,#101a2c 70%)">
+<div class="card" style="display:flex;flex-direction:column;grid-template-columns:none;width:min(760px,100%);height:min(680px,100%);gap:10px">
+  <div class="logo" style="font-size:clamp(26px,4vw,42px)">ONLINE <span>LOBBY</span></div>
+  <div class="sub" style="margin:0">公開ルームまたは招待コードで最大6人まで集まろう！</div>
+  <div id="authStatus" class="setting">Firebaseに接続中...</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="primary" id="createRoom">＋ ルームを作成</button>
+    <button class="action" id="refreshRooms">一覧を更新</button>
+    <button class="action" id="onlineBack">戻る</button>
+  </div>
+  <div class="setting">
+    <b>招待コードで参加</b>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="inviteInput" maxlength="6" placeholder="6桁のコード" autocomplete="off" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid #587793;background:#10233d;color:white;font-weight:900;letter-spacing:3px;text-transform:uppercase">
+      <button class="primary" id="joinCode">参加</button>
+    </div>
+  </div>
+  <div class="setting" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">
+    <b>公開ルーム一覧</b>
+    <div id="roomList" style="overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px;margin-top:8px">
+      <div class="hint">ルームを読み込み中...</div>
+    </div>
+  </div>
+  <div class="hint">※現在はオンラインロビーの接続テスト段階です。バトル同期は次の開発段階で追加します。</div>
+</div>
+</section>
+
+<section id="room" class="screen" style="align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 20%,#294766,#101a2c 70%)">
+<div class="card" style="display:flex;flex-direction:column;grid-template-columns:none;width:min(650px,100%);height:min(560px,100%);gap:12px">
+  <div class="logo" style="font-size:clamp(26px,4vw,42px)">WAITING <span>ROOM</span></div>
+  <div class="setting"><div class="hint">招待コード（友達に教えてね）</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong id="roomCode" style="font-size:32px;letter-spacing:6px;color:#ffd166">------</strong><button class="action" id="copyCode">コードをコピー</button></div></div>
+  <div class="setting" style="flex:1;min-height:0;overflow:auto"><b>参加プレイヤー <span id="memberCount">0/6</span></b><div id="memberList" style="display:flex;flex-direction:column;gap:7px;margin-top:10px"></div></div>
+  <div id="roomStatus" class="hint">メンバーを待っています...</div>
+  <div style="display:flex;gap:8px"><button class="primary" id="leaveRoom" style="flex:1">ルームを退出</button></div>
+</div>
+</section>
+
+<section id="battle" class="screen">
+<canvas id="world"></canvas>
+
+<div class="hud">
+<div class="top">
+<div class="stats">
+<div class="stat"><small>BASE HP</small><strong id="baseHp">100</strong></div>
+<div class="stat"><small>COINS</small><strong id="coins">500</strong></div>
+<div class="stat"><small>WAVE</small><strong id="wave">0/20</strong></div>
+<div class="stat"><small>ENEMIES</small><strong id="count">0</strong></div>
+</div>
+<button class="action" id="exit">ロビーへ</button>
+</div>
+
+<div id="notice" class="notice"></div>
+
+<div class="bottom">
+<div class="bottomTop">
+<div style="font-size:11px;color:#d3e4f2">
+1キー：人を選択 / マウス・タップで設置位置を決定
+</div>
+<div style="display:flex;gap:5px">
+<button class="action green" id="skip">次のウェーブへ</button>
+<button class="action" id="lock">視点操作</button>
+</div>
+</div>
+
+<div class="heroSlots">
+<button class="heroSlot" id="slot1">
+<span class="slotIcon">🧍</span>
+<span class="heroName">人</span>
+<span class="heroPrice">100円</span>
+<span class="heroStats">攻撃力 20<br>攻撃速度 1秒</span>
+<span class="slotNumber">1</span>
+</button>
+
+<button class="heroSlot empty" id="slot2">
+<span class="slotIcon">＋</span>
+<span class="heroName">空き</span>
+<span class="heroStats">未解放</span>
+<span class="slotNumber">2</span>
+</button>
+
+<button class="heroSlot empty" id="slot3">
+<span class="slotIcon">＋</span>
+<span class="heroName">空き</span>
+<span class="heroStats">未解放</span>
+<span class="slotNumber">3</span>
+</button>
+
+<button class="heroSlot empty" id="slot4">
+<span class="slotIcon">＋</span>
+<span class="heroName">空き</span>
+<span class="heroStats">未解放</span>
+<span class="slotNumber">4</span>
+</button>
+
+<button class="heroSlot empty" id="slot5">
+<span class="slotIcon">＋</span>
+<span class="heroName">空き</span>
+<span class="heroStats">未解放</span>
+<span class="slotNumber">5</span>
+</button>
+</div>
+</div>
+</div>
+
+<div id="mobileControls">
+<div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+<div class="lookzone" id="lookzone"></div>
+<button class="action gold mobilePlace" id="mobilePlace">設置する</button>
+</div>
+
+<div class="version">VERSION 6.0</div>
+
+<div id="overlay">
+<div class="modal">
+<h2 id="result">GAME OVER</h2>
+<p id="resultText"></p>
+<button class="primary" id="return">ロビーに戻る</button>
+</div>
+</div>
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+const $=id=>document.getElementById(id);
+const canvas=$("world");
+
+// Firebase設定（このプロジェクトのRealtime Database）
+const firebaseConfig={
+  apiKey:"AIzaSyDIlBnTpieiKds1RIZMMiXHhI7I4NiFiWs",
+  authDomain:"hero-defense-95a5c.firebaseapp.com",
+  databaseURL:"https://hero-defense-95a5c-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId:"hero-defense-95a5c",
+  storageBucket:"hero-defense-95a5c.firebasestorage.app",
+  messagingSenderId:"467067237260",
+  appId:"1:467067237260:web:b0de70b824e6a4177fdca9"
+};
+
+const firebaseApp=firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+let myUid=null,currentRoomId=null,currentRoomCode=null,roomListener=null,roomsListener=null;
+let isRoomOwner=false;
+const roomCodesRef=db.ref("rooms");
+
+function showScreen(id){
+  ["lobby","online","room","battle"].forEach(name=>$(name).classList.toggle("active",name===id));
+}
+function setOnlineStatus(message){$("authStatus").textContent=message;}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,"X");}
+function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+const authReady=auth.signInAnonymously().then(cred=>{
+  myUid=cred.user.uid;
+  setOnlineStatus("Firebase接続完了！ 匿名ログイン済み");
+  watchPublicRooms();
+}).catch(err=>{
+  console.error(err);
+  setOnlineStatus("接続できませんでした。Firebase Authenticationの匿名ログインとDatabaseルールを確認してね。");
+  throw err;
+});
+
+function watchPublicRooms(){
+  if(roomsListener)roomCodesRef.off("value",roomsListener);
+  roomsListener=snap=>renderRoomList(snap);
+  roomCodesRef.on("value",roomsListener,err=>setOnlineStatus("ルーム一覧を読み込めません："+err.message));
+}
+function renderRoomList(snapshot){
+  const list=$("roomList");
+  list.innerHTML="";
+  const rooms=[];
+  snapshot.forEach(child=>{
+    const room=child.val();
+    if(room&&room.status==="waiting"&&room.members&&Object.keys(room.members).length<6){
+      rooms.push({id:child.key,...room});
+    }
+  });
+  if(!rooms.length){list.innerHTML='<div class="hint">現在、参加できる公開ルームはありません。作成して友達を招待しよう！</div>';return;}
+  rooms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  rooms.forEach(room=>{
+    const row=document.createElement("div");
+    row.className="setting";
+    const count=Object.keys(room.members||{}).length;
+    row.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${safeText(room.name||"プレイヤーのルーム")}</b><div class="hint">${count}/6人 ・ コード ${safeText(room.code||"------")}</div></div><button class="action green">参加</button></div>`;
+    row.querySelector("button").onclick=()=>joinRoom(room.id);
+    list.appendChild(row);
+  });
+}
+
+async function createRoom(){
+  await authReady;
+  if(currentRoomId)return;
+  const ref=roomCodesRef.push();
+  const code=makeCode();
+  const room={
+    name:"プレイヤーのルーム",
+    code,
+    owner:myUid,
+    status:"waiting",
+    createdAt:firebase.database.ServerValue.TIMESTAMP,
+    members:{[myUid]:{uid:myUid,name:"プレイヤー（ホスト）",joinedAt:Date.now()}}
+  };
+  try{
+    await ref.set(room);
+    enterRoom(ref.key,code,true);
+  }catch(err){alert("ルームを作成できませんでした："+err.message);}
+}
+
+async function joinRoom(roomId){
+  await authReady;
+  if(currentRoomId)return;
+  const ref=roomCodesRef.child(roomId);
+  try{
+    const snap=await ref.get();
+    if(!snap.exists())throw new Error("このルームは見つかりません。");
+    const room=snap.val();
+    const members=room.members||{};
+    if(room.status!=="waiting")throw new Error("このルームは募集を終了しています。");
+    if(!members[myUid]&&Object.keys(members).length>=6)throw new Error("このルームは満員です。");
+    await ref.child("members/"+myUid).set({uid:myUid,name:"プレイヤー",joinedAt:Date.now()});
+    enterRoom(roomId,room.code,false);
+  }catch(err){alert("参加できませんでした："+err.message);}
+}
+
+function enterRoom(roomId,code,owner){
+  currentRoomId=roomId;currentRoomCode=code;isRoomOwner=owner;
+  $("roomCode").textContent=code||"------";
+  showScreen("room");
+  if(roomListener)roomCodesRef.child(roomId).off("value",roomListener);
+  roomListener=snap=>{
+    if(!snap.exists()){
+      cleanupRoomView();showScreen("online");alert("ルームが閉じられました。");return;
+    }
+    const room=snap.val();
+    const members=room.members||{};
+    const entries=Object.values(members);
+    $("memberCount").textContent=entries.length+"/6";
+    $("memberList").innerHTML="";
+    entries.forEach(m=>{
+      const item=document.createElement("div");item.className="setting";
+      item.textContent=(m.uid===room.owner?"👑 ":"👤 ")+(m.name||"プレイヤー")+(m.uid===myUid?"（あなた）":"");
+      $("memberList").appendChild(item);
+    });
+    isRoomOwner=room.owner===myUid;
+    $("roomStatus").textContent=isRoomOwner?"あなたがホストです。友達に招待コードを教えてね。":"ホストが開始準備をしています。";
+    if(!members[myUid]){cleanupRoomView();showScreen("online");alert("ルームから退出しました。");}
+  };
+  roomCodesRef.child(roomId).on("value",roomListener,err=>alert("ルームの接続が切れました："+err.message));
+}
+function cleanupRoomView(){
+  if(roomListener&&currentRoomId)roomCodesRef.child(currentRoomId).off("value",roomListener);
+  roomListener=null;currentRoomId=null;currentRoomCode=null;isRoomOwner=false;
+}
+async function leaveRoom(){
+  if(!currentRoomId)return;
+  const id=currentRoomId;
+  try{
+    const ref=roomCodesRef.child(id);
+    if(isRoomOwner){await ref.remove();}
+    else{await ref.child("members/"+myUid).remove();}
+  }catch(err){alert("退出処理でエラー："+err.message);}
+  cleanupRoomView();showScreen("online");
+}
+async function joinByCode(){
+  const code=$("inviteInput").value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{6}$/.test(code)){alert("6文字の招待コードを入力してね。");return;}
+  await authReady;
+  try{
+    const snap=await roomCodesRef.orderByChild("code").equalTo(code).get();
+    if(!snap.exists())throw new Error("招待コードが見つかりません。");
+    let target=null;snap.forEach(child=>{if(!target)target={id:child.key,...child.val()};});
+    await joinRoom(target.id);
+  }catch(err){alert("参加できませんでした："+err.message);}
+}
+
+
+["hp","spawn","speed"].forEach(id=>{
+$(id).addEventListener("input",()=>{
+$(id+"Out").textContent=$(id).value;
+});
+});
+
+document.querySelectorAll(".adjust").forEach(g=>{
+g.addEventListener("click",e=>{
+const b=e.target.closest("button");
+if(!b)return;
+const el=$(g.dataset.for);
+el.value=Math.max(+el.min,Math.min(+el.max,+el.value+(+b.dataset.n)));
+el.dispatchEvent(new Event("input"));
+});
+});
+
+const path=[
+[-24,-12],[-14,-12],[-14,-5],[-5,-5],[-5,5],
+[7,5],[7,-4],[18,-4],[18,3],[24,3]
+];
+
+let renderer,scene,camera,clock,ground,ray,mouse;
+let heroes=[],enemies=[],beams=[];
+let coins=500,base=100,wave=0,spawned=0,total=0,spawnClock=0;
+let active=false,waveCleared=false,ended=false,placing=false;
+let settings={},yaw=0,pitch=-.28,keys={};
+let move={x:0,z:0};
+
+const player={x:0,z:18,speed:8};
+
+function mat(c){
+return new THREE.MeshStandardMaterial({color:c,roughness:.8});
+}
+
+function box(p,w,h,d,x,y,z,m){
+const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+o.position.set(x,y,z);
+p.add(o);
+return o;
+}
+
+function person(color,enemy=false){
+const g=new THREE.Group();
+const skin=mat(enemy?0xb7d0d8:0xffd1a1);
+const cloth=mat(color);
+const dark=mat(0x26394f);
+
+box(g,.72,.95,.4,0,1.35,0,cloth);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.27,14,12),skin
+);
+head.position.y=2.05;
+g.add(head);
+
+const arm=box(g,.18,.72,.2,.48,1.35,0,skin);
+box(g,.22,.7,.25,-.18,.45,0,dark);
+box(g,.22,.7,.25,.18,.45,0,dark);
+
+g.userData.arm=arm;
+return g;
+}
+
+function bar(){
+const g=new THREE.Group();
+
+const bg=new THREE.Mesh(
+new THREE.PlaneGeometry(1.35,.16),
+new THREE.MeshBasicMaterial({color:0x22252b,side:THREE.DoubleSide})
+);
+
+const fill=new THREE.Mesh(
+new THREE.PlaneGeometry(1.29,.1),
+new THREE.MeshBasicMaterial({color:0x42e477,side:THREE.DoubleSide})
+);
+
+fill.position.z=.01;
+g.add(bg,fill);
+g.userData.fill=fill;
+return g;
+}
+
+function setBar(b,h,m){
+const r=Math.max(.01,h/m);
+b.userData.fill.scale.x=r;
+b.userData.fill.position.x=-(1.29*(1-r))/2;
+b.userData.fill.material.color.set(
+r<.3?0xff5264:r<.6?0xffc34e:0x42e477
+);
+}
+
+function init3d(){
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bd8e6);
+scene.fog=new THREE.Fog(0x9bd8e6,48,95);
+
+camera=new THREE.PerspectiveCamera(72,1,.1,150);
+renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x567b46,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-20,35,15);
+sun.castShadow=true;
+scene.add(sun);
+
+ground=new THREE.Mesh(
+new THREE.PlaneGeometry(64,48),mat(0x69ad5b)
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+/* 地面の色で直角の道を表現 */
+const roadMat=mat(0xc6a879);
+
+for(let i=0;i<path.length-1;i++){
+const a=path[i],b=path[i+1];
+const dx=b[0]-a[0],dz=b[1]-a[1];
+const len=Math.hypot(dx,dz);
+
+const segment=box(
+scene,len,.035,3.6,
+(a[0]+b[0])/2,.025,(a[1]+b[1])/2,roadMat
+);
+
+segment.rotation.y=-Math.atan2(dz,dx);
+}
+
+for(const p of path){
+box(scene,3.6,.035,3.6,p[0],.025,p[1],roadMat);
+}
+
+/* 基地 */
+const baseGroup=new THREE.Group();
+baseGroup.position.set(24,0,3);
+scene.add(baseGroup);
+
+box(baseGroup,4,2.7,4,0,1.35,0,mat(0x547da9));
+box(baseGroup,4.4,.45,4.4,0,2.95,0,mat(0xe0ecf5));
+box(baseGroup,1,2,1,0,4.15,0,mat(0x7bd6eb));
+
+const baseBar=bar();
+baseBar.position.set(0,5.3,0);
+baseBar.scale.set(2,1,1);
+baseGroup.add(baseBar);
+scene.userData.baseBar=baseBar;
+
+box(scene,2,2,2,-24,1,-12,mat(0x436b98));
+
+const avatar=person(0x287fc0);
+avatar.scale.setScalar(.85);
+scene.add(avatar);
+scene.userData.avatar=avatar;
+
+ray=new THREE.Raycaster();
+mouse=new THREE.Vector2(0,0);
+clock=new THREE.Clock();
+
+/* 射程表示 */
+const ring=new THREE.Mesh(
+new THREE.RingGeometry(1.9,2,48),
+new THREE.MeshBasicMaterial({
+color:0x62e8ff,transparent:true,opacity:.45,
+side:THREE.DoubleSide
+})
+);
+ring.rotation.x=-Math.PI/2;
+ring.visible=false;
+scene.add(ring);
+scene.userData.ring=ring;
+
+/* 設置予定キャラクター */
+const ghost=person(0x62e8ff);
+ghost.scale.setScalar(.85);
+ghost.traverse(o=>{
+if(o.isMesh){
+o.material=o.material.clone();
+o.material.transparent=true;
+o.material.opacity=.5;
+}
+});
+ghost.visible=false;
+scene.add(ghost);
+scene.userData.ghost=ghost;
+
+resize();
+window.addEventListener("resize",resize);
+renderer.setAnimationLoop(frame);
+}
+
+function resize(){
+if(!renderer||!camera)return;
+const w=$("battle").clientWidth;
+const h=$("battle").clientHeight;
+renderer.setSize(w,h,false);
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+}
+
+function begin(){
+settings={
+hp:+$("hp").value,
+spawn:+$("spawn").value,
+speed:+$("speed").value
+};
+
+coins=500;
+base=100;
+wave=0;
+heroes=[];
+enemies=[];
+beams=[];
+active=false;
+waveCleared=false;
+ended=false;
+placing=false;
+
+player.x=0;
+player.z=18;
+yaw=0;
+pitch=-.28;
+keys={};
+move={x:0,z:0};
+
+if(renderer){
+renderer.setAnimationLoop(null);
+renderer.dispose();
+renderer=null;
+}
+
+$("lobby").classList.remove("active");
+$("battle").classList.add("active");
+
+init3d();
+nextWave();
+hud();
+}
+
+function hud(){
+$("baseHp").textContent=base;
+$("coins").textContent=coins;
+$("wave").textContent=wave+"/20";
+$("count").textContent=enemies.length;
+
+$("slot1").classList.toggle("selected",placing);
+$("slot1").style.opacity=coins<100?".6":"1";
+
+$("skip").disabled=(!active&&!waveCleared)||wave>=20||ended;
+$("mobilePlace").disabled=!placing||coins<100;
+}
+
+function message(t){
+$("notice").textContent=t;
+$("notice").style.display="block";
+clearTimeout(message.timer);
+message.timer=setTimeout(()=>{
+$("notice").style.display="none";
+},1700);
+}
+
+function nextWave(){
+if(ended||wave>=20)return;
+
+wave++;
+waveCleared=false;
+total=5+settings.spawn;
+spawned=0;
+spawnClock=0;
+active=true;
+
+message("WAVE "+wave+"　敵がやってくる！");
+hud();
+}
+
+function enemy(){
+const hp=(100+10*(wave-1))*(1+settings.hp/10);
+
+const g=person(0xb94e5b,true);
+g.scale.setScalar(.8);
+scene.add(g);
+
+const h=bar();
+h.position.set(0,2.65,0);
+g.add(h);
+
+g.position.set(path[0][0],0,path[0][1]);
+
+enemies.push({
+g,hp,max:hp,bar:h,i:0,t:0,
+speed:.6+settings.speed*.35,
+dead:false
+});
+
+spawned++;
+}
+
+function segDist(px,pz,a,b){
+const dx=b[0]-a[0],dz=b[1]-a[1];
+const t=Math.max(0,Math.min(1,
+((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz)
+));
+return Math.hypot(px-a[0]-t*dx,pz-a[1]-t*dz);
+}
+
+function onRoad(x,z){
+return path.some((a,i)=>
+i<path.length-1&&segDist(x,z,a,path[i+1])<2.2
+);
+}
+
+function validPosition(x,z){
+return !onRoad(x,z)&&Math.abs(x)<29&&Math.abs(z)<21;
+}
+
+function addHero(x,z){
+if(coins<100)return;
+
+coins-=100;
+
+const g=person(0x287fc0);
+g.position.set(x,0,z);
+scene.add(g);
+
+const r=new THREE.Mesh(
+new THREE.RingGeometry(1.9,2,48),
+new THREE.MeshBasicMaterial({
+color:0x60e4ff,transparent:true,opacity:.25,
+side:THREE.DoubleSide
+})
+);
+
+r.rotation.x=-Math.PI/2;
+r.position.y=.05;
+g.add(r);
+
+heroes.push({g,cool:0});
+
+placing=false;
+scene.userData.ring.visible=false;
+scene.userData.ghost.visible=false;
+
+hud();
+message("人を設置した！");
+}
+
+function setAimFromClient(clientX,clientY){
+const rect=canvas.getBoundingClientRect();
+mouse.x=((clientX-rect.left)/rect.width)*2-1;
+mouse.y=-((clientY-rect.top)/rect.height)*2+1;
+}
+
+function getAimHit(){
+ray.setFromCamera(mouse,camera);
+return ray.intersectObject(ground)[0];
+}
+
+function updatePreview(){
+if(!placing)return;
+
+const hit=getAimHit();
+if(!hit)return;
+
+const p=hit.point;
+const ok=validPosition(p.x,p.z);
+
+scene.userData.ring.position.set(p.x,.06,p.z);
+scene.userData.ring.visible=true;
+
+scene.userData.ghost.position.set(p.x,0,p.z);
+scene.userData.ghost.visible=true;
+
+scene.userData.ring.material.color.set(
+ok?0x62e8ff:0xff596b
+);
+}
+
+function placeAtAim(){
+if(!placing||coins<100)return;
+
+const hit=getAimHit();
+if(!hit)return;
+
+const p=hit.point;
+
+if(!validPosition(p.x,p.z)){
+message("道の上やマップ外には配置できないよ");
+return;
+}
+
+addHero(p.x,p.z);
+}
+
+function attackBeam(a,b){
+const pts=[
+a.clone().add(new THREE.Vector3(0,1.6,0)),
+b.clone().add(new THREE.Vector3(0,1.2,0))
+];
+
+const line=new THREE.Line(
+new THREE.BufferGeometry().setFromPoints(pts),
+new THREE.LineBasicMaterial({color:0x9df4ff})
+);
+
+scene.add(line);
+beams.push({line,t:.15});
+}
+
+function updateEnemies(dt){
+for(const e of enemies){
+if(e.dead)continue;
+
+let dist=e.speed*dt;
+
+while(dist>0&&e.i<path.length-1){
+const a=path[e.i],b=path[e.i+1];
+const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+const step=Math.min(dist,len-e.t);
+
+e.t+=step;
+dist-=step;
+
+if(e.t>=len-.0001){
+e.i++;
+e.t=0;
+}
+}
+
+if(e.i>=path.length-1){
+e.dead=true;
+base=Math.max(0,base-10);
+scene.remove(e.g);
+continue;
+}
+
+const a=path[e.i],b=path[e.i+1];
+const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+const t=e.t/len;
+
+e.g.position.set(
+a[0]+(b[0]-a[0])*t,
+0,
+a[1]+(b[1]-a[1])*t
+);
+
+e.g.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+setBar(e.bar,e.hp,e.max);
+}
+
+enemies=enemies.filter(e=>!e.dead);
+}
+
+function updateHeroes(dt){
+for(const h of heroes){
+h.cool-=dt;
+
+let target=null;
+let best=12;
+
+for(const e of enemies){
+const d=Math.hypot(
+h.g.position.x-e.g.position.x,
+h.g.position.z-e.g.position.z
+);
+
+if(d<best){
+best=d;
+target=e;
+}
+}
+
+if(target){
+h.g.lookAt(target.g.position.x,0,target.g.position.z);
+
+if(h.cool<=0){
+target.hp-=20;
+h.cool=1;
+
+h.g.userData.arm.rotation.x=-1;
+attackBeam(h.g.position,target.g.position);
+
+setTimeout(()=>{
+if(h.g)h.g.userData.arm.rotation.x=0;
+},180);
+
+if(target.hp<=0){
+target.dead=true;
+scene.remove(target.g);
+coins+=10;
+}
+}
+}
+}
+
+enemies=enemies.filter(e=>!e.dead);
+}
+
+/* W前・A左・S後・D右 */
+function movePlayer(dt){
+const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.z;
+const right=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;
+
+const v=new THREE.Vector3(right,0,forward);
+if(v.length()>1)v.normalize();
+
+const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+
+player.x+=(r.x*v.x+f.x*v.z)*player.speed*dt;
+player.z+=(r.z*v.x+f.z*v.z)*player.speed*dt;
+
+player.x=Math.max(-30,Math.min(30,player.x));
+player.z=Math.max(-22,Math.min(22,player.z));
+
+camera.position.set(player.x,2.2,player.z);
+camera.rotation.order="YXZ";
+camera.rotation.y=yaw;
+camera.rotation.x=pitch;
+
+scene.userData.avatar.position.set(player.x,0,player.z);
+scene.userData.avatar.rotation.y=yaw;
+}
+
+function frame(){
+if(!renderer||!scene)return;
+
+const dt=Math.min(clock.getDelta(),.05);
+
+if(!ended){
+movePlayer(dt);
+updatePreview();
+
+if(active&&spawned<total){
+spawnClock+=dt;
+
+if(spawnClock>=30/total){
+spawnClock-=30/total;
+enemy();
+}
+}
+
+updateEnemies(dt);
+updateHeroes(dt);
+
+beams=beams.filter(b=>{
+b.t-=dt;
+if(b.t<=0){
+scene.remove(b.line);
+b.line.geometry.dispose();
+b.line.material.dispose();
+return false;
+}
+return true;
+});
+
+setBar(scene.userData.baseBar,base,100);
+
+if(base<=0){
+finish(false);
+}
+else if(active&&spawned>=total&&enemies.length===0){
+active=false;
+
+if(wave>=20){
+finish(true);
+}else{
+waveCleared=true;
+message("WAVE CLEAR！次のウェーブへ進めるよ");
+}
+}
+
+hud();
+}
+
+renderer.render(scene,camera);
+}
+
+function finish(win){
+ended=true;
+active=false;
+waveCleared=false;
+
+$("overlay").style.display="flex";
+$("result").textContent=win?"VICTORY!":"GAME OVER";
+$("resultText").textContent=win
+?"20ウェーブクリア！"
+:"基地が破壊された… 到達ウェーブ："+wave;
+}
+
+function lobbyBack(){
+if(renderer){
+renderer.setAnimationLoop(null);
+renderer.dispose();
+renderer=null;
+}
+
+document.exitPointerLock?.();
+
+$("overlay").style.display="none";
+$("battle").classList.remove("active");
+$("lobby").classList.add("active");
+}
+
+function skipWave(){
+if(ended||wave>=20||(!active&&!waveCleared))return;
+
+for(const e of enemies)scene.remove(e.g);
+enemies=[];
+
+active=false;
+waveCleared=false;
+
+nextWave();
+hud();
+}
+
+/* 1キーまたは1番目のボタンで設置モード */
+function togglePlacement(){
+if(ended)return;
+
+if(coins<100){
+message("コインが足りないよ");
+return;
+}
+
+placing=!placing;
+
+if(placing){
+document.exitPointerLock?.();
+message("設置する場所を選んでね！");
+}else{
+scene.userData.ring.visible=false;
+scene.userData.ghost.visible=false;
+message("設置モードを終了したよ");
+}
+
+hud();
+}
+
+$("start").onclick=begin;
+$("createRoom").onclick=createRoom;
+$("refreshRooms").onclick=()=>{if(!myUid){setOnlineStatus("接続中です。少し待ってね。");return;}roomCodesRef.once("value").then(renderRoomList).catch(e=>setOnlineStatus(e.message));};
+$("joinCode").onclick=joinByCode;
+$("onlineBack").onclick=()=>showScreen("lobby");
+$("leaveRoom").onclick=leaveRoom;
+$("copyCode").onclick=()=>{if(currentRoomCode)navigator.clipboard?.writeText(currentRoomCode).then(()=>alert("招待コードをコピーしたよ！")).catch(()=>alert("招待コード："+currentRoomCode));};
+$("inviteInput").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
+// V6第1段階：オンラインロビーを先に完成させる。バトル同期は次段階で実装。
+const soloButton=document.createElement("button");
+soloButton.className="action";soloButton.textContent="オンラインで遊ぶ";
+soloButton.onclick=async()=>{showScreen("online");if(!myUid)setOnlineStatus("Firebaseに接続中...");};
+$("start").textContent="SOLOでバトル開始 ▶";
+$("start").insertAdjacentElement("afterend",soloButton);
+$("slot1").onclick=togglePlacement;
+$("skip").onclick=skipWave;
+$("exit").onclick=lobbyBack;
+$("return").onclick=lobbyBack;
+$("mobilePlace").onclick=placeAtAim;
+
+/* PC：マウス位置とクリック */
+canvas.addEventListener("pointermove",e=>{
+if(e.pointerType!=="touch"){
+setAimFromClient(e.clientX,e.clientY);
+}
+});
+
+canvas.addEventListener("pointerdown",e=>{
+setAimFromClient(e.clientX,e.clientY);
+
+if(placing){
+if(e.pointerType!=="touch")placeAtAim();
+}else if(e.pointerType!=="touch"){
+canvas.requestPointerLock?.();
+}
+});
+
+/* PC：視点 */
+$("lock").onclick=()=>{
+if(placing){
+message("設置モードを終了してね");
+return;
+}
+canvas.requestPointerLock?.();
+};
+
+document.addEventListener("mousemove",e=>{
+if(document.pointerLockElement===canvas&&!placing){
+yaw-=e.movementX*.0025;
+pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002));
+}
+});
+
+/* キーボード */
+document.addEventListener("keydown",e=>{
+if(e.repeat)return;
+keys[e.code]=true;
+
+if(e.code==="Digit1"&&!e.target.matches("input")){
+togglePlacement();
+}
+
+if(e.code==="KeyE"&&placing){
+placeAtAim();
+}
+});
+
+document.addEventListener("keyup",e=>{
+keys[e.code]=false;
+});
+
+/* スマホ移動スティック */
+const stick=$("stick");
+const knob=$("knob");
+let stickId=null;
+
+stick.addEventListener("pointerdown",e=>{
+stickId=e.pointerId;
+stick.setPointerCapture(stickId);
+stickMove(e);
+});
+
+stick.addEventListener("pointermove",e=>{
+if(e.pointerId===stickId)stickMove(e);
+});
+
+function stickMove(e){
+const r=stick.getBoundingClientRect();
+let dx=e.clientX-(r.left+r.width/2);
+let dy=e.clientY-(r.top+r.height/2);
+const len=Math.hypot(dx,dy);
+const scale=Math.min(1,45/(len||1));
+
+dx*=scale;
+dy*=scale;
+
+knob.style.transform=`translate(${dx}px,${dy}px)`;
+move.x=dx/45;
+move.z=dy/45;
+}
+
+function resetStick(){
+stickId=null;
+move={x:0,z:0};
+knob.style.transform="";
+}
+
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+
+/* スマホ視点と設置位置 */
+const look=$("lookzone");
+let lookId=null,lastX=0,lastY=0;
+
+look.addEventListener("pointerdown",e=>{
+if(placing){
+setAimFromClient(e.clientX,e.clientY);
+return;
+}
+
+lookId=e.pointerId;
+lastX=e.clientX;
+lastY=e.clientY;
+look.setPointerCapture(lookId);
+});
+
+look.addEventListener("pointermove",e=>{
+if(placing){
+if(e.pointerType==="touch"){
+setAimFromClient(e.clientX,e.clientY);
+}
+return;
+}
+
+if(e.pointerId!==lookId)return;
+
+yaw-=(e.clientX-lastX)*.006;
+pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-lastY)*.004));
+
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+look.addEventListener("pointerup",()=>{
+lookId=null;
+});
+
+look.addEventListener("pointercancel",()=>{
+lookId=null;
+});
+</script>
+</body>
+</html>
